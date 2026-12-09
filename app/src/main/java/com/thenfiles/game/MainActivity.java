@@ -46,9 +46,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        settings.setDatabaseEnabled(true);
-        settings.setAppCacheEnabled(true);
-        settings.setAppCachePath(getCacheDir().getAbsolutePath());
+        // Database and AppCache deprecated in newer Android versions
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -215,7 +213,7 @@ public class MainActivity extends AppCompatActivity {
             }
             if (json.has("flags")) {
                 org.json.JSONObject flags = json.getJSONObject("flags");
-                for (String key : java.util.Collections.list(flags.keys())) {
+                java.util.Enumeration<?> keys = flags.keys(); while (keys.hasMoreElements()) { String key = (String) keys.nextElement();
                     state.flags.put(key, flags.getBoolean(key));
                 }
             }

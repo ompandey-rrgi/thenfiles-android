@@ -85,7 +85,7 @@ public class GameSaveManager {
             
             String flagsJson = prefs.getString(KEY_FLAGS, "{}");
             JSONObject flagsObj = new JSONObject(flagsJson);
-            for (String key : flagsObj.keySet()) {
+            java.util.Iterator<String> keys = flagsObj.keys(); while (keys.hasNext()) { String key = keys.next();
                 state.flags.put(key, flagsObj.getBoolean(key));
             }
         } catch (JSONException e) {

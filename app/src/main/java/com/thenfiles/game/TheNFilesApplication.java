@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.webkit.WebView;
+import com.thenfiles.game.BuildConfig;
 
 public class TheNFilesApplication extends Application {
 
