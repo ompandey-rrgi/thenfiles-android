@@ -213,7 +213,7 @@ public class MainActivity extends AppCompatActivity {
             }
             if (json.has("flags")) {
                 org.json.JSONObject flags = json.getJSONObject("flags");
-                java.util.Enumeration<?> keys = flags.keys(); while (keys.hasMoreElements()) { String key = (String) keys.nextElement();
+                java.util.Iterator<String> keys = flags.keys(); while (keys.hasNext()) { String key = keys.next();
                     state.flags.put(key, flags.getBoolean(key));
                 }
             }

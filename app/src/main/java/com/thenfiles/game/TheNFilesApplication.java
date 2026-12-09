@@ -4,7 +4,7 @@ import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.webkit.WebView;
-import com.thenfiles.game.BuildConfig;
+import android.content.pm.ApplicationInfo;
 
 public class TheNFilesApplication extends Application {
 
@@ -20,7 +20,7 @@ public class TheNFilesApplication extends Application {
         saveManager = new GameSaveManager(prefs);
         
         // Enable WebView debugging in debug builds
-        if (BuildConfig.DEBUG) {
+        if (0 != (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
     }
