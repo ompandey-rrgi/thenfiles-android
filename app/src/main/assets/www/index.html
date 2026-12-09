@@ -1,0 +1,270 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>The N Files</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { overflow: hidden; background: #000; font-family: "Segoe UI", Arial, sans-serif; }
+        #game-container { width: 100vw; height: 100vh; position: relative; }
+        #loading { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; color: #FFD700; }
+        #loading h1 { font-size: 3rem; margin-bottom: 1rem; text-shadow: 0 0 20px #FFD700; }
+        #loading .progress { width: 200px; height: 4px; background: #333; border-radius: 2px; overflow: hidden; }
+        #loading .progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #FFD700, #FFA500); transition: width 0.3s; }
+        
+        /* HUD */
+        .hud { position: absolute; z-index: 100; pointer-events: none; }
+        .hud-top { top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; }
+        .hud-bottom { bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .hud-panel { background: rgba(0,0,0,0.8); border: 2px solid #FFD700; border-radius: 8px; padding: 8px 12px; color: #FFD700; font-family: monospace; min-width: 120px; text-align: center; }
+        .hud-panel h4 { font-size: 0.7rem; margin-bottom: 4px; opacity: 0.8; }
+        .hud-panel .value { font-size: 1.2rem; font-weight: bold; }
+        .health-bar, .stamina-bar { width: 150px; height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        .health-bar .fill { height: 100%; background: linear-gradient(90deg, #ff0000, #ff4444); transition: width 0.3s; }
+        .stamina-bar .fill { height: 100%; background: linear-gradient(90deg, #00ff00, #44ff44); transition: width 0.3s; }
+        
+        /* Minimap */
+        #minimap { position: absolute; top: 10px; right: 10px; width: 180px; height: 180px; background: rgba(0,0,0,0.9); border: 2px solid #FFD700; border-radius: 8px; z-index: 100; }
+        
+        /* Menus */
+        .menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.95); border: 3px solid #FFD700; border-radius: 12px; padding: 24px; min-width: 320px; max-width: 90vw; max-height: 90vh; overflow-y: auto; z-index: 200; display: none; color: #FFD700; }
+        .menu.active { display: block; }
+        .menu h2 { text-align: center; margin-bottom: 16px; text-shadow: 0 0 10px #FFD700; }
+        .menu .btn { display: block; width: 100%; padding: 12px; margin: 8px 0; background: linear-gradient(180deg, #333, #111); border: 1px solid #FFD700; color: #FFD700; font-size: 1rem; border-radius: 6px; text-align: left; }
+        .menu .btn:hover, .menu .btn:active { background: linear-gradient(180deg, #444, #222); }
+        .menu .btn:disabled { opacity: 0.5; }
+        .menu .close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #FFD700; font-size: 1.5rem; }
+        
+        /* Notifications */
+        #notifications { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 300; pointer-events: none; }
+        .notification { background: rgba(0,0,0,0.9); border: 2px solid #FFD700; border-radius: 8px; padding: 12px 24px; margin: 8px; color: #FFD700; font-size: 1rem; animation: slideUp 0.3s, fadeOut 0.5s 3s forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-20px); } }
+        
+        /* Dialogue */
+        #dialogue { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.95); border: 3px solid #FFD700; border-radius: 12px; padding: 20px; min-width: 300px; max-width: 80vw; z-index: 200; display: none; color: #FFD700; }
+        #dialogue.active { display: block; }
+        #dialogue .speaker { font-weight: bold; color: #FFA500; margin-bottom: 8px; }
+        #dialogue .text { margin-bottom: 16px; line-height: 1.5; }
+        #dialogue .options { display: flex; flex-direction: column; gap: 8px; }
+        #dialogue .option-btn { padding: 12px; background: #111; border: 1px solid #FFD700; color: #FFD700; border-radius: 6px; text-align: left; }
+        #dialogue .option-btn:hover { background: #333; }
+        
+        /* Joystick (mobile) */
+        #joystick-area { position: absolute; bottom: 20px; left: 20px; width: 120px; height: 120px; z-index: 100; touch-action: none; display: none; }
+        #joystick-base { width: 100%; height: 100%; border: 3px solid #FFD700; border-radius: 50%; background: rgba(0,0,0,0.3); position: relative; }
+        #joystick-knob { position: absolute; width: 50px; height: 50px; background: radial-gradient(circle at 30% 30%, #FFD700, #B8860B); border-radius: 50%; top: 35px; left: 35px; box-shadow: 0 0 15px #FFD700; transition: transform 0.05s; }
+        
+        /* Action Buttons */
+        #action-buttons { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 12px; z-index: 100; display: none; }
+        .action-btn { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #333, #111); border: 2px solid #FFD700; color: #FFD700; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 0 15px rgba(255,215,0,0.3); }
+        .action-btn:active { background: radial-gradient(circle at 30% 30%, #444, #222); transform: scale(0.95); }
+        
+        /* Character Switch */
+        #char-switch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 100; display: none; }
+        #char-switch .btn { padding: 8px 16px; background: #111; border: 2px solid #FFD700; color: #FFD700; border-radius: 20px; font-size: 0.9rem; }
+        #char-switch .btn.active { background: #FFD700; color: #000; }
+        
+        /* Job HUD */
+        #job-hud { position: absolute; top: 100px; right: 10px; background: rgba(0,0,0,0.9); border: 2px solid #00ff00; border-radius: 8px; padding: 12px; min-width: 180px; z-index: 100; display: none; color: #00ff00; }
+        
+        /* Heist HUD */
+        #heist-hud { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); border: 2px solid #ff0000; border-radius: 8px; padding: 8px 16px; z-index: 100; display: none; color: #ff0000; font-family: monospace; }
+        
+        /* Settings */
+        #settings { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.95); border: 3px solid #FFD700; border-radius: 12px; padding: 24px; min-width: 320px; z-index: 300; display: none; color: #FFD700; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; margin: 16px 0; }
+        .setting-row label { font-size: 1rem; }
+        .setting-row input[type=range] { width: 150px; accent-color: #FFD700; }
+        .setting-row select { background: #111; border: 1px solid #FFD700; color: #FFD700; padding: 8px; border-radius: 4px; }
+        
+        @media (pointer: coarse) {
+            #joystick-area, #action-buttons, #char-switch { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <h1>THE N FILES</h1>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.7;">Initializing game systems...</div>
+    </div>
+
+    <div id="game-container"></div>
+
+    <!-- HUD -->
+    <div class="hud hud-top">
+        <div class="hud-panel" id="hudCharacter">
+            <h4>CHARACTER</h4>
+            <div class="value" id="characterName">Naitik</div>
+        </div>
+        <div class="hud-panel" id="hudLocation">
+            <h4>LOCATION</h4>
+            <div class="value" id="locationName">City</div>
+        </div>
+        <div class="hud-panel" id="hudTime">
+            <h4>TIME</h4>
+            <div class="value" id="timeDisplay">06:00</div>
+            <div style="font-size: 0.7rem; opacity: 0.7;" id="dayDisplay">Day 1 - Monday</div>
+        </div>
+        <div class="hud-panel" id="hudPaisa">
+            <h4>PAISA</h4>
+            <div class="value" id="paisaDisplay">₹100</div>
+        </div>
+    </div>
+
+    <div class="hud hud-bottom">
+        <div>
+            <div class="hud-panel" style="margin-bottom: 8px;">
+                <h4>HEALTH</h4>
+                <div class="health-bar"><div class="fill" id="healthFill" style="width: 100%"></div></div>
+            </div>
+            <div class="hud-panel">
+                <h4>STAMINA</h4>
+                <div class="stamina-bar"><div class="fill" id="staminaFill" style="width: 100%"></div></div>
+            </div>
+        </div>
+        <canvas id="minimap"></canvas>
+    </div>
+
+    <!-- Character Switch -->
+    <div id="char-switch">
+        <button class="btn active" onclick="switchCharacter('Naitik')">Naitik</button>
+        <button class="btn" onclick="switchCharacter('Nitish')" style="margin-left: 8px;">Nitish</button>
+    </div>
+
+    <!-- Joystick -->
+    <div id="joystick-area">
+        <div id="joystick-base"><div id="joystick-knob"></div></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div id="action-buttons">
+        <button class="action-btn" ontouchstart="onActionDown('interact')" ontouchend="onActionUp('interact')" onmousedown="onActionDown('interact')" onmouseup="onActionUp('interact')">⬆</button>
+        <button class="action-btn" ontouchstart="onActionDown('jump')" ontouchend="onActionUp('jump')" onmousedown="onActionDown('jump')" onmouseup="onActionUp('jump')">⬜</button>
+        <button class="action-btn" ontouchstart="onActionDown('attack')" ontouchend="onActionUp('attack')" onmousedown="onActionDown('attack')" onmouseup="onActionUp('attack')">⚔</button>
+        <button class="action-btn" ontouchstart="onActionDown('run')" ontouchend="onActionUp('run')" onmousedown="onActionDown('run')" onmouseup="onActionUp('run')">🏃</button>
+    </div>
+
+    <!-- Job HUD -->
+    <div id="job-hud">
+        <div style="font-weight: bold; margin-bottom: 8px;">JOB ACTIVE</div>
+        <div id="jobStatus">Initializing...</div>
+        <div id="jobProgress" style="margin-top: 8px; font-size: 0.9rem;">0/0</div>
+    </div>
+
+    <!-- Heist HUD -->
+    <div id="heist-hud">
+        <span id="heistPhase">PLANNING</span> | <span id="heistMoney">₹0/₹50000</span>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications"></div>
+
+    <!-- Dialogue -->
+    <div id="dialogue">
+        <button class="close" onclick="closeDialogue()">×</button>
+        <div class="speaker" id="dialogueSpeaker"></div>
+        <div class="text" id="dialogueText"></div>
+        <div class="options" id="dialogueOptions"></div>
+    </div>
+
+    <!-- Menus -->
+    <div id="menuJobBoard" class="menu">
+        <button class="close" onclick="closeMenu('menuJobBoard')">×</button>
+        <h2>JOB BOARD</h2>
+        <div id="jobList"></div>
+    </div>
+
+    <div id="menuShop" class="menu">
+        <button class="close" onclick="closeMenu('menuShop')">×</button>
+        <h2 id="shopTitle">SHOP</h2>
+        <div id="shopItems"></div>
+    </div>
+
+    <div id="menuSleep" class="menu">
+        <button class="close" onclick="closeMenu('menuSleep')">×</button>
+        <h2>BED</h2>
+        <button class="btn" onclick="doSleep()">Sleep 8 Hours (Pass Time)</button>
+        <button class="btn" onclick="doRest()">Rest (Heal Only)</button>
+    </div>
+
+    <div id="menuSofa" class="menu">
+        <button class="close" onclick="closeMenu('menuSofa')">×</button>
+        <h2>SOFA</h2>
+        <button class="btn" onclick="doSit()">Sit</button>
+        <button class="btn" onclick="doWatchTV()">Watch TV</button>
+        <button class="btn" onclick="closeMenu('menuSofa')">Stand Up</button>
+    </div>
+
+    <div id="menuTV" class="menu">
+        <button class="close" onclick="closeMenu('menuTV')">×</button>
+        <h2>TV CHANNELS</h2>
+        <div id="tvChannels"></div>
+    </div>
+
+    <div id="menuKitchen" class="menu">
+        <button class="close" onclick="closeMenu('menuKitchen')">×</button>
+        <h2 id="kitchenTitle">KITCHEN</h2>
+        <div id="recipes"></div>
+    </div>
+
+    <div id="menuCharacter" class="menu">
+        <button class="close" onclick="closeMenu('menuCharacter')">×</button>
+        <h2>CHARACTER</h2>
+        <div id="charStats"></div>
+        <button class="btn" onclick="closeMenu('menuCharacter'); openMenu('menuInventory')">Inventory</button>
+    </div>
+
+    <div id="menuInventory" class="menu">
+        <button class="close" onclick="closeMenu('menuInventory')">×</button>
+        <h2>INVENTORY</h2>
+        <div id="inventoryGrid"></div>
+    </div>
+
+    <div id="menuMap" class="menu">
+        <button class="close" onclick="closeMenu('menuMap')">×</button>
+        <h2>MAP</h2>
+        <canvas id="mapCanvas" width="400" height="400" style="border: 2px solid #FFD700; border-radius: 8px;"></canvas>
+        <div style="margin-top: 12px; font-size: 0.8rem; opacity: 0.7;">Tap location to fast travel (unlocked only)</div>
+    </div>
+
+    <div id="menuMissions" class="menu">
+        <button class="close" onclick="closeMenu('menuMissions')">×</button>
+        <h2>MISSIONS</h2>
+        <div id="missionList"></div>
+    </div>
+
+    <div id="menuATM" class="menu">
+        <button class="close" onclick="closeMenu('menuATM')">×</button>
+        <h2>ATM</h2>
+        <div class="hud-panel" style="margin-bottom: 16px;"><h4>BALANCE</h4><div class="value" id="atmBalance">₹100</div></div>
+        <button class="btn" onclick="atmDeposit()">Deposit All Cash</button>
+        <button class="btn" onclick="atmWithdraw()">Withdraw All</button>
+    </div>
+
+    <div id="menuSettings" class="menu">
+        <button class="close" onclick="closeMenu('menuSettings')">×</button>
+        <h2>SETTINGS</h2>
+        <div class="setting-row"><label>Music Volume</label><input type="range" min="0" max="100" value="70" onchange="setMusicVolume(this.value)"></div>
+        <div class="setting-row"><label>SFX Volume</label><input type="range" min="0" max="100" value="100" onchange="setSfxVolume(this.value)"></div>
+        <div class="setting-row"><label>Dialogue Language</label><select onchange="setLanguage(this.value)"><option value="en">English</option><option value="hi">Hindi</option></select></div>
+        <div class="setting-row"><label>Graphics Quality</label><select onchange="setGraphics(this.value)"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+        <button class="btn" style="margin-top: 16px; background: #ff0000; border-color: #ff0000;" onclick="resetGame()">Reset Game (Delete Save)</button>
+    </div>
+
+    <div id="menuPause" class="menu">
+        <button class="close" onclick="togglePause()">×</button>
+        <h2>PAUSED</h2>
+        <button class="btn" onclick="togglePause()">Resume</button>
+        <button class="btn" onclick="openMenu('menuSettings')">Settings</button>
+        <button class="btn" onclick="saveGameManual()">Save Game</button>
+        <button class="btn" onclick="location.reload()">Restart</button>
+    </div>
+
+    <!-- Three.js will be loaded inline -->
+    <script src="three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
