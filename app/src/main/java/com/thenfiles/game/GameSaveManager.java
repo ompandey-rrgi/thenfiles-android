@@ -28,7 +28,7 @@ public class GameSaveManager {
 
     public void saveGame(GameState state) {
         SharedPreferences.Editor editor = prefs.edit();
-        
+
         editor.putString(KEY_PLAYER_POS, state.playerPos.toJson());
         editor.putString(KEY_WORLD_TIME, state.worldTime.toJson());
         editor.putInt(KEY_PAISA, state.paisa);
@@ -36,28 +36,23 @@ public class GameSaveManager {
         editor.putBoolean(KEY_NITISH_RELEASED, state.nitishReleased);
         editor.putBoolean(KEY_HEIST_PREPARED, state.heistPrepared);
         editor.putString(KEY_ACTIVE_CHARACTER, state.activeCharacter);
-        
-        try {
-            JSONArray missionsArray = new JSONArray();
-            for (String m : state.completedMissions) missionsArray.put(m);
-            editor.putString(KEY_COMPLETED_MISSIONS, missionsArray.toString());
-            
-            JSONArray itemsArray = new JSONArray();
-            for (String i : state.ownedItems) itemsArray.put(i);
-            editor.putString(KEY_OWNED_ITEMS, itemsArray.toString());
-            
-            JSONObject flagsObj = new JSONObject(state.flags);
-            editor.putString(KEY_FLAGS, flagsObj.toString());
-        } catch (JSONException e) {
-            Log.e(TAG, "Error saving game", e);
-        }
-        
+
+        JSONArray missionsArray = new JSONArray();
+        for (String m : state.completedMissions) missionsArray.put(m);
+        editor.putString(KEY_COMPLETED_MISSIONS, missionsArray.toString());
+
+        JSONArray itemsArray = new JSONArray();
+        for (String i : state.ownedItems) itemsArray.put(i);
+        editor.putString(KEY_OWNED_ITEMS, itemsArray.toString());
+
+        JSONObject flagsObj = new JSONObject(state.flags);
+        editor.putString(KEY_FLAGS, flagsObj.toString());
+
         editor.apply();
     }
 
     public GameState loadGame() {
         GameState state = new GameState();
-        
         try {
             String posJson = prefs.getString(KEY_PLAYER_POS, null);
             if (posJson != null) state.playerPos = Vector3.fromJson(posJson);
