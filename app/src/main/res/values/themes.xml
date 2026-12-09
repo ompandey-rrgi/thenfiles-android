@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <style name="Theme.TheNFiles" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
