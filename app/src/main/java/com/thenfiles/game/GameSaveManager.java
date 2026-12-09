@@ -1,4 +1,4 @@
-package com.thenfiles.game;
+﻿package com.thenfiles.game;
 
 import android.content.SharedPreferences;
 import android.util.Log;
