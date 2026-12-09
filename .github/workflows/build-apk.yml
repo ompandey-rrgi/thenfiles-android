@@ -28,12 +28,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
+          gradle-version: 8.1
+
+      - name: Fix line endings
+        run: find . -name "*.xml" -o -name "*.kt" -o -name "*.java" -o -name "*.gradle*" -o -name "*.properties" | xargs dos2unix 2>/dev/null || true
 
       - name: Build Debug APK
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

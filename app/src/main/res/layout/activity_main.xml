@@ -24,8 +24,7 @@
             android:text="THE N FILES"
             android:textSize="36sp"
             android:textColor="#FFD700"
-            android:textStyle="bold"
-            android:fontFamily="sans-serif-condensed" />
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
