@@ -9,43 +9,37 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/loadingOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#000000"
+        android:orientation="vertical"
+        android:gravity="center"
         android:visibility="visible">
 
-        <LinearLayout
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:text="THE N FILES"
+            android:textSize="36sp"
+            android:textColor="#FFD700"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-condensed" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="THE N FILES"
-                android:textSize="36sp"
-                android:textColor="#FFD700"
-                android:textStyle="bold"
-                android:fontFamily="sans-serif-condensed" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Loading..."
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="16dp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Loading..."
-                android:textSize="18sp"
-                android:textColor="#FFFFFF"
-                android:layout_marginTop="16dp" />
-
-            <ProgressBar
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginTop="24dp"
-                android:indeterminate="true"
-                android:indeterminateTint="#FFD700" />
-        </LinearLayout>
-    </FrameLayout>
+        <ProgressBar
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:indeterminateTint="#FFD700" />
+    </LinearLayout>
 </FrameLayout>
